@@ -114,6 +114,8 @@
         <a href="#verification">Verification</a>
         <a href="#reproducibility">Reproducible builds</a>
         <a href="#cryptography">Cryptographic design</a>
+        <a href="#verifiable-build">Cartesi + ZK endgame</a>
+        <a href="#security-trust">Security and trust</a>
         <a href="#limitations">Limitations</a>
         <a href="#principles">Principles</a>
       </aside>
@@ -216,8 +218,85 @@
           <p>A ten-year commitment must consider cryptographic agility, algorithm deprecation, quantum threats, network discontinuity, lost keys, and storage availability. No single blockchain, beacon, organization, or cryptographic primitive should be treated as an unconditional guarantee of future disclosure.</p>
         </section>
 
+
+        <section id="verifiable-build">
+          <div class="eyebrow">07 / Verifiable build endgame</div>
+          <h2>Prove the build without publishing the source.</h2>
+          <p>The long-term research direction is stronger than publishing hashes and asking users to trust a build server. Delayed OpenSource aims to make a precise claim verifiable on Ethereum: a specified public upstream source state and a committed private Git bundle were joined by a specified procedure, then compiled with a specified toolchain and build recipe, producing binaries with particular cryptographic hashes.</p>
+          <p>This is a proposed endgame, not a currently implemented feature. It combines deterministic execution, cryptographic commitments, zero-knowledge proofs, and later independent reproduction after disclosure.</p>
+
+          <h3>Public commitments and private witness</h3>
+          <p>Before distributing a release, the publisher would publish commitments to each input separately. The public upstream source is identified by its full Git commit and a hash of a canonical source archive or Git object set. The private contribution is preserved as a Git bundle and/or patch, with its own archive hash. The manifest also commits to the exact merge script, build script, toolchain, build configuration, dependency set, and execution environment.</p>
+          <p>The private Git bundle, patch, merged source tree, and other withheld source material remain private during the delay. They are not sent as plaintext through a public Cartesi InputBox. A hash is a commitment to bytes, not a way to recover or prove the correctness of those bytes by itself.</p>
+
+          <h3>Cartesi as a deterministic execution environment</h3>
+          <p>A Cartesi Machine could run a pinned Linux/RISC-V environment containing the Git tooling, merge procedure, compiler, linker, and build dependencies. It would receive the committed source material through a private execution path, reconstruct the intended repository state, compile the kernel and bootloader independently, and calculate the resulting artifact hashes.</p>
+          <p>Cartesi's RISC-V machine and Merkle-based state commitments are useful for reproducible execution and optimistic dispute resolution. However, Cartesi's ordinary optimistic-rollup model is not a zero-knowledge privacy system. Public inputs submitted through the InputBox are publicly available, and a permissionless challenger must have enough data to reproduce a disputed execution. Hiding the source from the public while relying only on ordinary fraud proofs would undermine independent challengeability.</p>
+          <p>Therefore, the private source must not be treated as an ordinary public Cartesi input. The design needs a separate privacy and proof layer, or a different verification architecture.</p>
+
+          <h3>Zero-knowledge proof as the privacy layer</h3>
+          <p>The intended endgame is a ZK proof whose public inputs are the published commitments and output hashes, while the source archives and intermediate files are private witnesses. At a high level, the statement would bind:</p>
+          <pre><code>H(public_upstream_archive)       = committed_upstream_hash
+H(private_git_bundle_or_patch)   = committed_private_source_hash
+H(merge_script)                 = committed_merge_script_hash
+H(build_recipe_and_toolchain)   = committed_build_environment_hash
+
+merged_tree = deterministic_git_join(
+    public_upstream,
+    private_git_bundle_or_patch,
+    merge_script
+)
+
+H(build_kernel(merged_tree))    = committed_kernel_binary_hash
+H(build_bootloader(merged_tree))= committed_bootloader_binary_hash</code></pre>
+          <p>The prover knows the private source and produces a proof. An Ethereum verifier contract checks the proof against the public commitments and output hashes without receiving the source itself. Separate kernel and bootloader statements can be composed into a release-level statement that binds both artifacts to the same source and build context.</p>
+          <p>This is a research target, not a claim that a general-purpose ZK circuit for a complete Rust/Linux kernel build is already practical. Proving an entire compiler, linker, operating-system build, and packaging pipeline may be extremely expensive. The project must benchmark candidate zkVMs, proof systems, recursion strategies, and hardware requirements. A proof generated by a separate implementation must also be cryptographically tied to the exact execution semantics being claimed; otherwise it could prove a similar process rather than the actual Cartesi run.</p>
+
+          <h3>What Ethereum would record</h3>
+          <ul>
+            <li>Upstream repository identity, base commit, and public-source archive hash.</li>
+            <li>Private Git bundle/patch hash and its encrypted-storage reference.</li>
+            <li>Merge-script hash, build-recipe hash, toolchain and dependency commitments.</li>
+            <li>Cartesi machine image/version commitment and relevant execution parameters.</li>
+            <li>Kernel binary hash and bootloader binary hash, recorded separately.</li>
+            <li>ZK proof verification result, proof-system identifier, verifier version, and release manifest signature.</li>
+            <li>Disclosure deadline and the later source-release commitment.</li>
+          </ul>
+          <p>Ethereum would verify the proof and preserve the public record. It would not store the private source. The proof must be sound under its stated cryptographic assumptions, and the verifier contract and proof-system implementation must themselves be audited.</p>
+
+          <h3>After the delayed disclosure</h3>
+          <p>When the source is released, independent builders can retrieve the Git bundle, reconstruct the exact upstream-plus-patch repository, inspect the merge and build scripts, and attempt bit-for-bit reproducible builds. They can compare their results with the binary hashes committed before disclosure and with the hashes previously attested on Ethereum.</p>
+          <p>This creates multiple independent checks: a timestamped source commitment, a proof that the committed inputs satisfy the declared build relation, and a later public rebuild. The ZK proof does not replace reproducible builds; it bridges the period when the source is intentionally private.</p>
+
+          <div class="note"><strong>Careful wording:</strong> this can make a narrow claim about source identity and the declared build computation extremely difficult to falsify without detection, assuming correct commitments, a sound proof system, a correct verifier, and an honest specification. It cannot make software impossible to deceive users about, and it cannot prove that the resulting software is safe.</div>
+        </section>
+
+        <section id="security-trust">
+          <div class="eyebrow">08 / Security, deliberate vulnerabilities, and accountability</div>
+          <h2>A correct proof can faithfully prove a dangerous program.</h2>
+          <p>Cryptographic build verification proves a relationship between committed inputs, a declared computation, and output hashes. It does not prove that the source code is benign, that the build recipe is wise, that dependencies are trustworthy, or that the resulting software has no vulnerabilities.</p>
+          <p>A publisher could deliberately include a backdoor, a subtle vulnerability, a malicious dependency, an unsafe default, or code that behaves differently under conditions not covered by tests. The ZK proof could be perfectly valid while faithfully proving that the vulnerable source produced the published binary. A source archive can also be committed correctly while the publisher and collaborators already know about a vulnerability that users will discover only years later.</p>
+          <p>Collusion is another risk. The publisher, attackers, reviewers, dependency maintainers, build operators, or other collaborators may know about a weakness and choose not to disclose it. Cryptographic commitments do not force people to reveal what they know, and a public proof does not reveal hidden intent.</p>
+
+          <h3>Public identity and reputational accountability</h3>
+          <p>For a delayed-source project that asks users to run software they cannot yet inspect, the publisher's accountability matters. The project should identify a real, publicly accountable developer or legal entity, maintain a durable public track record, sign releases with keys whose ownership and rotation history are documented, disclose conflicts of interest, and publish a vulnerability-reporting and incident-response policy.</p>
+          <p>In this context, “doxxed” should mean that the responsible developer's real-world identity is publicly attributable and that there is a reputation and accountability to protect. It should not mean publishing a private home address, family details, personal documents, or other information that creates unnecessary physical or privacy risks. Public identity is a deterrent and an accountability mechanism, not a substitute for independent security review.</p>
+
+          <h3>Required safeguards</h3>
+          <ul>
+            <li>Independent source and binary audits before distribution, with published scope and limitations.</li>
+            <li>Multiple independent reviewers and reproducible-build operators who are not controlled by the publisher.</li>
+            <li>Public vulnerability disclosure policy, security contact, response deadlines, and incident history.</li>
+            <li>Signed releases, protected signing keys, transparent key rotation, and revocation procedures.</li>
+            <li>Dependency inventory, provenance records, pinned versions, and review of build scripts and toolchains.</li>
+            <li>Explicit disclosure that users cannot inspect the withheld source during the delay and must decide whether that risk is acceptable.</li>
+            <li>A process for early disclosure or release cancellation if a serious vulnerability is found, without silently rewriting the original commitments.</li>
+          </ul>
+          <div class="note"><strong>No “impossible to scam” guarantee.</strong> The goal is to make specific forms of substitution, retroactive source changes, and false build claims cryptographically detectable. Malicious but correctly committed code, undisclosed vulnerabilities, compromised endpoints, social engineering, and collusion remain possible. Verification of provenance is not verification of safety.</div>
+        </section>
+
         <section id="limitations">
-          <div class="eyebrow">07 / Limitations</div>
+          <div class="eyebrow">09 / Limitations</div>
           <h2>What this proposal does not guarantee.</h2>
           <ul>
             <li><strong>Not OSI-approved Open Source.</strong> Software with withheld source does not meet the OSI Open Source Definition during the withholding period.</li>
@@ -230,7 +309,7 @@
         </section>
 
         <section id="principles">
-          <div class="eyebrow">08 / Principles</div>
+          <div class="eyebrow">10 / Principles</div>
           <h2>Requirements for a credible implementation.</h2>
           <div class="principles">
             <div class="principle"><strong>Declare the delay</strong><p>The disclosure date and conditions are public before users rely on the release.</p></div>
