@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Delayed OpenSource: a framework for time-bound source disclosure, verifiable releases, and reproducible builds.">
+  <title>Delayed OpenSource</title>
+  <style>
+    :root {
+      --paper: #f6f5f0;
+      --ink: #20251f;
+      --muted: #626a60;
+      --line: #d8dbd2;
+      --green: #385b49;
+      --green-soft: #e8ede7;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --measure: 720px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.65; }
+    a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: #203d30; }
+    .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    header { border-bottom: 1px solid var(--line); }
+    .topline { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .wordmark { font-size: 13px; font-weight: 650; letter-spacing: .045em; }
+    .wordmark span { color: var(--green); }
+    nav { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); }
+    main { padding-bottom: 88px; }
+    .hero { padding: 104px 0 82px; border-bottom: 1px solid var(--line); }
+    .eyebrow { color: var(--green); font-size: 11px; text-transform: uppercase; letter-spacing: .16em; font-weight: 700; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
+    h1 { max-width: 850px; margin: 22px 0 24px; font-size: clamp(48px, 7vw, 82px); line-height: .99; letter-spacing: -.045em; }
+    .lede { max-width: 690px; color: #4f574e; font-family: var(--serif); font-size: clamp(20px, 2.5vw, 25px); line-height: 1.45; }
+    .hero-meta { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 42px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .09em; }
+    .hero-meta strong { display: block; color: var(--ink); font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 600; margin-top: 5px; }
+    .layout { display: grid; grid-template-columns: 190px minmax(0, var(--measure)); gap: 70px; justify-content: center; padding-top: 76px; }
+    aside { position: sticky; top: 28px; align-self: start; font-size: 12px; }
+    aside .toc-title { color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; margin-bottom: 14px; }
+    aside a { display: block; color: var(--muted); text-decoration: none; padding: 5px 0; }
+    aside a:hover { color: var(--green); }
+    article section { padding: 0 0 52px; margin-bottom: 48px; border-bottom: 1px solid var(--line); scroll-margin-top: 30px; }
+    h2 { font-size: 34px; line-height: 1.15; letter-spacing: -.025em; margin: 0 0 20px; }
+    h3 { font-size: 22px; margin: 30px 0 8px; }
+    p { margin: 0 0 17px; }
+    .quiet { color: var(--muted); }
+    .definition { border-left: 2px solid var(--green); padding: 4px 0 4px 22px; margin: 28px 0; font-family: var(--serif); font-size: 21px; line-height: 1.5; }
+    .note { background: var(--green-soft); padding: 20px 22px; margin: 26px 0; font-size: 14px; }
+    .note strong { color: var(--green); }
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 26px 0; }
+    .steps li { counter-increment: step; display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+    .steps li::before { content: counter(step, decimal-leading-zero); color: var(--green); font-size: 11px; font-weight: 700; padding-top: 4px; }
+    .steps strong { display: block; margin-bottom: 3px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; background: #ecece5; padding: 2px 5px; }
+    pre { overflow-x: auto; background: #252b26; color: #e9eee7; padding: 20px; font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    pre code { background: none; padding: 0; }
+    .principles { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin-top: 24px; }
+    .principle { padding: 17px 0; border-top: 1px solid var(--line); }
+    .principle strong { display: block; font-family: var(--serif); font-size: 19px; font-weight: 400; margin-bottom: 5px; }
+    .principle p { color: var(--muted); font-size: 13px; margin: 0; }
+    .status { display: inline-block; border: 1px solid #b8c7b9; color: var(--green); padding: 4px 8px; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+    footer { border-top: 1px solid var(--line); padding: 30px 0 42px; color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 36px, 680px); }
+      .topline { align-items: flex-start; padding: 20px 0; flex-direction: column; gap: 12px; }
+      nav { gap: 15px; }
+      .hero { padding: 76px 0 58px; }
+      .layout { display: block; padding-top: 52px; }
+      aside { position: static; display: flex; gap: 13px; flex-wrap: wrap; margin-bottom: 48px; }
+      aside .toc-title { width: 100%; margin-bottom: 0; }
+      aside a { padding: 0; }
+      .principles { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell topline">
+      <div class="wordmark">DELAYED <span>OPENSOURCE</span></div>
+      <nav aria-label="Primary navigation">
+        <a href="#protocol">Protocol</a>
+        <a href="#lifecycle">Lifecycle</a>
+        <a href="#verification">Verification</a>
+        <a href="#limitations">Limitations</a>
+        <a href="https://github.com/danimesq/DelayedOpenSource">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">A proposal for accountable source disclosure</div>
+      <h1>Source code,<br>on a defined horizon.</h1>
+      <p class="lede">Delayed OpenSource explores a simple commitment: software may be distributed before its corresponding source is publicly available, but that source should be preserved, independently verifiable, and scheduled for disclosure in advance.</p>
+      <div class="hero-meta">
+        <div>Project status<strong><span class="status">Research proposal</span></strong></div>
+        <div>Initial scope<strong>Release integrity · Source escrow</strong></div>
+        <div>Repository<strong><a href="https://github.com/danimesq/DelayedOpenSource">danimesq/DelayedOpenSource</a></strong></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside aria-label="On this page">
+        <div class="toc-title">On this page</div>
+        <a href="#thesis">Thesis</a>
+        <a href="#protocol">Protocol outline</a>
+        <a href="#lifecycle">Release lifecycle</a>
+        <a href="#verification">Verification</a>
+        <a href="#reproducibility">Reproducible builds</a>
+        <a href="#cryptography">Cryptographic design</a>
+        <a href="#limitations">Limitations</a>
+        <a href="#principles">Principles</a>
+      </aside>
+
+      <article>
+        <section id="thesis">
+          <div class="eyebrow">01 / Thesis</div>
+          <h2>A disclosure commitment, not a substitute for open source.</h2>
+          <p>Delayed OpenSource is a proposed model for publishing software binaries while withholding the corresponding source code for a declared period. The source is committed to a preservation and disclosure process at release time, rather than being left to the discretion or continued existence of the publisher.</p>
+          <div class="definition">A delayed-source release is a binary release accompanied by a verifiable commitment to preserved source material and a stated future disclosure condition.</div>
+          <p>The term describes a release model. It does not imply approval by the Open Source Initiative, nor does it make software Open Source under the OSI Open Source Definition while source access and the required freedoms are withheld.</p>
+          <p class="quiet">The proposal is intended to make delayed disclosure explicit, auditable, and technically testable. It is not a claim that delayed-source software is equivalent to software whose source is available today.</p>
+        </section>
+
+        <section id="protocol">
+          <div class="eyebrow">02 / Protocol outline</div>
+          <h2>Commit now. Preserve continuously. Disclose later.</h2>
+          <p>The protocol separates four concerns that are often conflated: source identity, durable storage, timed access, and binary verification. Each must have its own evidence.</p>
+          <div class="principles">
+            <div class="principle"><strong>Source identity</strong><p>Git commits, upstream base, patches, submodules, dependencies, and build inputs are identified before distribution.</p></div>
+            <div class="principle"><strong>Preservation</strong><p>An encrypted source archive is stored independently of the publisher's ordinary hosting infrastructure.</p></div>
+            <div class="principle"><strong>Timed disclosure</strong><p>A published condition defines when and how the decryption material becomes available.</p></div>
+            <div class="principle"><strong>Verification</strong><p>Signed manifests bind source commitments to the hashes of distributed artifacts.</p></div>
+          </div>
+        </section>
+
+        <section id="lifecycle">
+          <div class="eyebrow">03 / Release lifecycle</div>
+          <h2>One release, several independent records.</h2>
+          <ol class="steps">
+            <li><div><strong>Identify the source state</strong>Record the release commit, upstream repository and base commit, complete Git history required for reconstruction, submodules, and external source dependencies.</div></li>
+            <li><div><strong>Build and record artifacts</strong>Build in a documented environment. Record toolchain versions, build configuration, commands, environment inputs, and cryptographic hashes of every distributed artifact.</div></li>
+            <li><div><strong>Package and encrypt source</strong>Create a self-contained source archive, such as a Git bundle with the required objects. Encrypt it with a randomly generated data-encryption key using authenticated encryption.</div></li>
+            <li><div><strong>Preserve the ciphertext</strong>Publish the encrypted archive to durable storage, record its storage identifier, and independently retain recovery copies.</div></li>
+            <li><div><strong>Commit to disclosure</strong>Protect the decryption key with a separately specified time-release mechanism. Publish the target date, mechanism parameters, and recovery policy.</div></li>
+            <li><div><strong>Publish signed evidence</strong>Sign and publish a release manifest binding the source commitment, encrypted archive, build inputs, and artifact hashes.</div></li>
+            <li><div><strong>Disclose and verify</strong>At the declared date, release the source and build materials. Independent parties can reconstruct the source state and attempt a bit-for-bit rebuild.</div></li>
+          </ol>
+        </section>
+
+        <section id="verification">
+          <div class="eyebrow">04 / Verification</div>
+          <h2>The promise must be testable.</h2>
+          <p>A future source release is useful only if a verifier can establish that it is the material committed to when the binary was distributed. A publisher's statement is not sufficient evidence by itself.</p>
+          <p>Each release should publish a signed manifest containing, at minimum:</p>
+          <pre><code>{
+  "schema": "delayed-opensource-release/v1",
+  "project": "example",
+  "release": "1.0.0",
+  "source": {
+    "repository": "https://example.invalid/project",
+    "commit": "&lt;full-commit-id&gt;",
+    "upstream_base": "&lt;full-commit-id&gt;",
+    "archive_sha256": "&lt;plaintext-archive-hash&gt;",
+    "ciphertext_sha256": "&lt;encrypted-archive-hash&gt;"
+  },
+  "artifacts": {
+    "target-name": "&lt;artifact-sha256&gt;"
+  },
+  "disclosure": {
+    "target_date": "2036-12-10",
+    "mechanism": "&lt;specified-timelock-scheme&gt;",
+    "storage_reference": "&lt;immutable-storage-id&gt;"
+  },
+  "build": {
+    "recipe_sha256": "&lt;build-recipe-hash&gt;",
+    "environment": "&lt;immutable-environment-reference&gt;"
+  }
+}</code></pre>
+          <p>The manifest is illustrative, not a finalized schema. Production releases must define canonical serialization, signature algorithms, key rotation, timestamp evidence, schema versioning, and how missing or unavailable evidence is handled.</p>
+          <div class="note"><strong>Important distinction.</strong> A matching source archive hash proves archive identity. A matching artifact hash proves artifact identity. Only an independently successful reproducible build can establish that the disclosed source and declared build process reproduce the distributed artifact.</div>
+        </section>
+
+        <section id="reproducibility">
+          <div class="eyebrow">05 / Reproducible builds</div>
+          <h2>Build evidence is part of the release.</h2>
+          <p>Reproducible builds aim for independent parties to obtain byte-for-byte identical artifacts from the same source and specified build environment. A successful CI run alone does not establish reproducibility.</p>
+          <p>A release process should progressively control:</p>
+          <ul>
+            <li>Compiler, linker, SDK, and toolchain versions.</li>
+            <li>Dependency versions and immutable source references.</li>
+            <li>Build scripts, configuration files, generated inputs, and environment variables.</li>
+            <li>Timestamps, locale, timezone, filesystem ordering, and nondeterministic identifiers.</li>
+            <li>Absolute build paths and debug information.</li>
+            <li>External image-building and packaging utilities.</li>
+          </ul>
+          <p>At least two clean builds should run independently, preferably on separately administered infrastructure. Their outputs should be compared by cryptographic hash. Differences should be investigated rather than silently normalized away.</p>
+          <p>Reference: <a href="https://reproducible-builds.org/">Reproducible Builds</a>.</p>
+        </section>
+
+        <section id="cryptography">
+          <div class="eyebrow">06 / Cryptographic design</div>
+          <h2>Storage, encryption, and time are separate systems.</h2>
+          <p>A practical design can encrypt source archives with a random symmetric key, store the ciphertext in a durable storage network, and protect the key using a time-release encryption scheme. The cryptographic design must specify the exact algorithms, parameters, assumptions, and recovery paths.</p>
+          <h3>Time-release encryption</h3>
+          <p>Time-lock systems such as <a href="https://drand.love/">drand</a> and its <a href="https://github.com/drand/tlock">tlock</a> tooling are relevant research candidates. Their availability, round schedule, cryptographic assumptions, and long-term recovery properties must be evaluated before production use.</p>
+          <h3>Confidential computation</h3>
+          <p><a href="https://www.zama.org/">Zama</a> and Fully Homomorphic Encryption (FHE) may be relevant to controlled computation or authorization workflows. FHE is not, by itself, a time-lock encryption mechanism. A design using a threshold key-management service must document its participants, decryption policy, liveness assumptions, and failure recovery.</p>
+          <h3>Long-term security</h3>
+          <p>A ten-year commitment must consider cryptographic agility, algorithm deprecation, quantum threats, network discontinuity, lost keys, and storage availability. No single blockchain, beacon, organization, or cryptographic primitive should be treated as an unconditional guarantee of future disclosure.</p>
+        </section>
+
+        <section id="limitations">
+          <div class="eyebrow">07 / Limitations</div>
+          <h2>What this proposal does not guarantee.</h2>
+          <ul>
+            <li><strong>Not OSI-approved Open Source.</strong> Software with withheld source does not meet the OSI Open Source Definition during the withholding period.</li>
+            <li><strong>Not proof of execution.</strong> Artifact hashes do not prove which binary a particular device actually executed.</li>
+            <li><strong>Not automatic future availability.</strong> Permanent-storage claims and time-release mechanisms have operational and cryptographic assumptions.</li>
+            <li><strong>Not a license exception.</strong> Every release must comply with upstream licenses, notices, attribution, and third-party obligations.</li>
+            <li><strong>Not immunity from compromise.</strong> A publisher, build environment, signing key, storage provider, or release mechanism can be compromised.</li>
+            <li><strong>Not yet a finalized standard.</strong> This repository describes a research direction. Interoperable specifications and independent implementations remain future work.</li>
+          </ul>
+        </section>
+
+        <section id="principles">
+          <div class="eyebrow">08 / Principles</div>
+          <h2>Requirements for a credible implementation.</h2>
+          <div class="principles">
+            <div class="principle"><strong>Declare the delay</strong><p>The disclosure date and conditions are public before users rely on the release.</p></div>
+            <div class="principle"><strong>Preserve the whole source</strong><p>Do not rely on a patch without its exact base, objects, dependencies, and build context.</p></div>
+            <div class="principle"><strong>Make evidence portable</strong><p>Verification should not require trust in the original publisher's website or account.</p></div>
+            <div class="principle"><strong>Plan for failure</strong><p>Recovery, network discontinuity, key loss, and cryptographic migration must be addressed explicitly.</p></div>
+            <div class="principle"><strong>Keep claims narrow</strong><p>Distinguish source preservation, timed disclosure, artifact identity, and reproducibility.</p></div>
+            <div class="principle"><strong>Respect existing licenses</strong><p>Delayed disclosure does not erase obligations attached to upstream or third-party code.</p></div>
+          </div>
+          <p style="margin-top:30px">The goal is not to ask users to trust a promise indefinitely. It is to make the promise inspectable today and verifiable when the source becomes available.</p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <div>Delayed OpenSource · Research proposal</div>
+      <div><a href="https://github.com/danimesq/DelayedOpenSource">Source repository</a> · Independent project, not affiliated with the OSI.</div>
+    </div>
+  </footer>
+</body>
+</html>
