@@ -95,9 +95,9 @@
 
   <main class="shell">
     <section class="hero">
-      <div class="eyebrow">A proposal for accountable source disclosure</div>
+      <div class="eyebrow">A proposal for accountable source preservation and disclosure</div>
       <h1>Source code,<br>on a defined horizon.</h1>
-      <p class="lede">Delayed OpenSource explores a simple commitment: software may be distributed before its corresponding source is publicly available, but that source should be preserved, independently verifiable, and scheduled for disclosure in advance.</p>
+      <p class="lede">Delayed OpenSource proposes a stronger commitment: software may be distributed before its corresponding source becomes public, but that source must be durably preserved, cryptographically committed to, independently verifiable, and disclosed on a schedule declared in advance. The preservation record and disclosure conditions are designed to be automated and anchored to immutable blockchain-based commitments, rather than left to the publisher’s discretion.</p>
       <div class="hero-meta">
         <div>Project status<strong><span class="status">Research proposal</span></strong></div>
         <div>Initial scope<strong>Release integrity · Source escrow</strong></div>
@@ -109,6 +109,7 @@
       <aside aria-label="On this page">
         <div class="toc-title">On this page</div>
         <a href="#thesis">Thesis</a>
+        <a href="#precedent">Uniswap precedent</a>
         <a href="#protocol">Protocol outline</a>
         <a href="#lifecycle">Release lifecycle</a>
         <a href="#verification">Verification</a>
@@ -127,11 +128,25 @@
           <p>Delayed OpenSource is a proposed model for publishing software binaries while withholding the corresponding source code for a declared period. The source is committed to a preservation and disclosure process at release time, rather than being left to the discretion or continued existence of the publisher.</p>
           <div class="definition">A delayed-source release is a binary release accompanied by a verifiable commitment to preserved source material and a stated future disclosure condition.</div>
           <p>The term describes a release model. It does not imply approval by the Open Source Initiative, nor does it make software Open Source under the OSI Open Source Definition while source access and the required freedoms are withheld.</p>
-          <p class="quiet">The proposal is intended to make delayed disclosure explicit, auditable, and technically testable. It is not a claim that delayed-source software is equivalent to software whose source is available today.</p>
+          <p class="quiet">The proposal is intended to make both preservation and disclosure explicit, auditable, and technically testable. It is not a claim that delayed-source software is equivalent to software whose source is available today.</p>
+        </section>
+
+        <section id="precedent">
+          <div class="eyebrow">02 / A precedent in time-delayed licensing</div>
+          <h2>Uniswap v3 showed why a project might delay unrestricted use. Delayed OpenSource asks what else must be guaranteed.</h2>
+          <p>Uniswap v3 offers a useful precedent. When Uniswap v3 Core launched in 2021, its source code was publicly viewable under the Business Source License 1.1 (BUSL-1.1), rather than an OSI-approved open-source license. The license restricted certain commercial and production uses for a limited period, while guaranteeing a transition to GPL-2.0-or-later on the stated change date. The design gave the Uniswap ecosystem time to build around the protocol before unrestricted use under the later license.</p>
+          <p>The legal and governance arrangement is worth describing precisely: Uniswap Labs was named as the licensor and copyright holder in the license. Uniswap governance could, through the configured mechanisms, accelerate the change date or grant additional-use permissions. The arrangement therefore connected a time-limited licensing strategy with community governance, without requiring the DAO itself to be the named copyright holder.</p>
+          <p><a href="https://blog.uniswap.org/uniswap-v3">Uniswap’s original v3 announcement</a> explains the rationale: give the community an opportunity to build an ecosystem around v3 Core before the code became fully open source. The <a href="https://www.paragraph.com/@uniswap-foundation/faq-on-uniswap-v3-s-business-source-license">Uniswap Foundation’s licensing FAQ</a> explains the role of the BSL, the change date, and the governance permissions. The <a href="https://github.com/Uniswap/v3-core/blob/main/LICENSE">v3-core license</a> records the actual terms.</p>
+          <h3>Why that approach makes sense</h3>
+          <p>A time-delayed license can protect the investment and coordination of the people who created and maintain a project. It can discourage immediate commercial cloning, give an originating community a head start, and still establish a public endpoint after which broader reuse is permitted. This can be useful for protocol launches, infrastructure projects, and products whose long-term goal is open availability but whose early ecosystem needs room to mature.</p>
+          <h3>What Delayed OpenSource adds</h3>
+          <p>Delayed OpenSource takes the time-bound idea into a different, complementary layer. A delayed license governs <em>what recipients may do with source code</em>. Delayed OpenSource focuses on <em>whether the exact source material is preserved and whether its future disclosure can be independently verified</em>.</p>
+          <p>Its proposed commitments go beyond a license date: preserve the complete source state and build inputs; publish cryptographic commitments before distribution; anchor the release record and disclosure conditions to a blockchain; automate the disclosure process where technically possible; and later let independent parties verify the revealed source against the original commitment and attempt reproducible builds. The planned Cartesi and zero-knowledge direction aims to add verifiable claims about the build process even while source material remains private.</p>
+          <div class="note"><strong>Different tools, compatible purposes.</strong> A project could use a time-delayed license like Uniswap v3’s and also adopt Delayed OpenSource’s preservation and verification process. The license defines the legal permissions over time; the protocol supplies technical evidence that the committed source was preserved and disclosed as promised. Neither replaces the other, and Delayed OpenSource does not itself grant a license or make withheld-source software open source during the delay.</div>
         </section>
 
         <section id="protocol">
-          <div class="eyebrow">02 / Protocol outline</div>
+          <div class="eyebrow">03 / Protocol outline</div>
           <h2>Commit now. Preserve continuously. Disclose later.</h2>
           <p>The protocol separates four concerns that are often conflated: source identity, durable storage, timed access, and binary verification. Each must have its own evidence.</p>
           <div class="principles">
@@ -143,7 +158,7 @@
         </section>
 
         <section id="lifecycle">
-          <div class="eyebrow">03 / Release lifecycle</div>
+          <div class="eyebrow">04 / Release lifecycle</div>
           <h2>One release, several independent records.</h2>
           <ol class="steps">
             <li><div><strong>Identify the source state</strong>Record the release commit, upstream repository and base commit, complete Git history required for reconstruction, submodules, and external source dependencies.</div></li>
@@ -157,7 +172,7 @@
         </section>
 
         <section id="verification">
-          <div class="eyebrow">04 / Verification</div>
+          <div class="eyebrow">05 / Verification</div>
           <h2>The promise must be testable.</h2>
           <p>A future source release is useful only if a verifier can establish that it is the material committed to when the binary was distributed. A publisher's statement is not sufficient evidence by itself.</p>
           <p>Each release should publish a signed manifest containing, at minimum:</p>
@@ -190,7 +205,7 @@
         </section>
 
         <section id="reproducibility">
-          <div class="eyebrow">05 / Reproducible builds</div>
+          <div class="eyebrow">06 / Reproducible builds</div>
           <h2>Build evidence is part of the release.</h2>
           <p>Reproducible builds aim for independent parties to obtain byte-for-byte identical artifacts from the same source and specified build environment. A successful CI run alone does not establish reproducibility.</p>
           <p>A release process should progressively control:</p>
@@ -207,7 +222,7 @@
         </section>
 
         <section id="cryptography">
-          <div class="eyebrow">06 / Cryptographic design</div>
+          <div class="eyebrow">07 / Cryptographic design</div>
           <h2>Storage, encryption, and time are separate systems.</h2>
           <p>A practical design can encrypt source archives with a random symmetric key, store the ciphertext in a durable storage network, and protect the key using a time-release encryption scheme. The cryptographic design must specify the exact algorithms, parameters, assumptions, and recovery paths.</p>
           <h3>Time-release encryption</h3>
@@ -220,7 +235,7 @@
 
 
         <section id="verifiable-build">
-          <div class="eyebrow">07 / Verifiable build endgame</div>
+          <div class="eyebrow">08 / Verifiable build endgame</div>
           <h2>Prove the build without publishing the source.</h2>
           <p>The long-term research direction is stronger than publishing hashes and asking users to trust a build server. Delayed OpenSource aims to make a precise claim verifiable on Ethereum: a specified public upstream source state and a committed private Git bundle were joined by a specified procedure, then compiled with a specified toolchain and build recipe, producing binaries with particular cryptographic hashes.</p>
           <p>This is a proposed endgame, not a currently implemented feature. It combines deterministic execution, cryptographic commitments, zero-knowledge proofs, and later independent reproduction after disclosure.</p>
@@ -272,7 +287,7 @@ H(build_bootloader(merged_tree))= committed_bootloader_binary_hash</code></pre>
         </section>
 
         <section id="security-trust">
-          <div class="eyebrow">08 / Security, deliberate vulnerabilities, and accountability</div>
+          <div class="eyebrow">09 / Security, deliberate vulnerabilities, and accountability</div>
           <h2>A correct proof can faithfully prove a dangerous program.</h2>
           <p>Cryptographic build verification proves a relationship between committed inputs, a declared computation, and output hashes. It does not prove that the source code is benign, that the build recipe is wise, that dependencies are trustworthy, or that the resulting software has no vulnerabilities.</p>
           <p>A publisher could deliberately include a backdoor, a subtle vulnerability, a malicious dependency, an unsafe default, or code that behaves differently under conditions not covered by tests. The ZK proof could be perfectly valid while faithfully proving that the vulnerable source produced the published binary. A source archive can also be committed correctly while the publisher and collaborators already know about a vulnerability that users will discover only years later.</p>
@@ -296,7 +311,7 @@ H(build_bootloader(merged_tree))= committed_bootloader_binary_hash</code></pre>
         </section>
 
         <section id="limitations">
-          <div class="eyebrow">09 / Limitations</div>
+          <div class="eyebrow">10 / Limitations</div>
           <h2>What this proposal does not guarantee.</h2>
           <ul>
             <li><strong>Not OSI-approved Open Source.</strong> Software with withheld source does not meet the OSI Open Source Definition during the withholding period.</li>
@@ -309,7 +324,7 @@ H(build_bootloader(merged_tree))= committed_bootloader_binary_hash</code></pre>
         </section>
 
         <section id="principles">
-          <div class="eyebrow">10 / Principles</div>
+          <div class="eyebrow">11 / Principles</div>
           <h2>Requirements for a credible implementation.</h2>
           <div class="principles">
             <div class="principle"><strong>Declare the delay</strong><p>The disclosure date and conditions are public before users rely on the release.</p></div>
