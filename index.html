@@ -111,6 +111,7 @@
         <a href="#thesis">Thesis</a>
         <a href="#precedent">Uniswap precedent</a>
         <a href="#protocol">Protocol outline</a>
+        <a href="#tiers">Conformance tiers</a>
         <a href="#lifecycle">Release lifecycle</a>
         <a href="#verification">Verification</a>
         <a href="#reproducibility">Reproducible builds</a>
@@ -162,6 +163,74 @@
           </div>
         </section>
 
+        <section id="tiers">
+          <div class="eyebrow">05 / Conformance tiers</div>
+          <h2>Guarantees should be earned, cumulative, and independently checkable.</h2>
+          <p>Delayed OpenSource proposes a tiered conformance model inspired by the Rust compiler and platform-support tier system. A tier is a package of technical guarantees for a specific release, not a badge awarded at the publisher's discretion. Every requirement must be backed by evidence that independent verifiers can inspect.</p>
+          <p>The tiers are cumulative: each higher tier includes the requirements of the tiers below it. A project may advance as its infrastructure matures, and different releases of the same project may legitimately carry different tiers.</p>
+
+          <h3>Tier 0 — Committed</h3>
+          <p>The baseline establishes what was released and what source state is being promised.</p>
+          <ul>
+            <li>Cryptographic commitments to the exact source state and distributed artifacts.</li>
+            <li>A signed, versioned release manifest identifying the repository, commit, upstream base, source/archive hashes, and artifact hashes.</li>
+            <li>A declared disclosure date or condition, plus the mechanism and its relevant parameters.</li>
+            <li>Portable verification instructions that do not depend solely on the publisher's website.</li>
+          </ul>
+
+          <h3>Tier 1 — Preserved</h3>
+          <p>Everything in Tier 0, plus durable preservation and a concrete disclosure mechanism.</p>
+          <ul>
+            <li>The complete source package is encrypted and published to Arweave, with its storage reference and ciphertext commitment recorded.</li>
+            <li>The decryption key is protected by a specified time-release or key-release system. Zama may be used if a suitable architecture is established; another timelock or threshold mechanism may be more appropriate.</li>
+            <li>Recovery copies, key separation, release-specific data-encryption keys, and failure procedures are documented.</li>
+            <li>Storage integrity and retrieval are checked, rather than inferred merely from publication.</li>
+          </ul>
+
+          <h3>Tier 2 — Verifiable Build</h3>
+          <p>Everything in Tier 1, plus a publicly verifiable cryptographic claim connecting the committed inputs to the distributed binaries.</p>
+          <ul>
+            <li>A deterministic execution environment, potentially using Cartesi, runs the declared source-assembly and build procedure.</li>
+            <li>A zero-knowledge proof binds the public commitments to the private source witness, upstream state, merge procedure, toolchain, build configuration, and output artifact hashes.</li>
+            <li>A public verifier, such as an audited Ethereum verifier contract, checks the proof without requiring publication of the private source during the delay.</li>
+            <li>The proof statement, circuit or zkVM version, verifier implementation, and assumptions are documented.</li>
+          </ul>
+          <p class="quiet">Cartesi execution alone is not a privacy guarantee or a zero-knowledge proof. The architecture must specify how private inputs are handled and how the proof is soundly bound to the execution being claimed.</p>
+
+          <h3>Tier 3 — Independently Reproducible</h3>
+          <p>Everything in Tier 2, plus independent build evidence from operators who are not controlled by the publisher.</p>
+          <ul>
+            <li>At least two independently administered build operators verify the declared build process and compare artifact hashes.</li>
+            <li>Toolchains, dependencies, build inputs, and environment definitions are preserved and independently obtainable.</li>
+            <li>Build results, attestations, and any discrepancies are published.</li>
+            <li>After source disclosure, independent parties can reconstruct the committed source state and attempt a public bit-for-bit rebuild against the original artifact hashes.</li>
+          </ul>
+          <p>During the withholding period, independent operators may need controlled access to private inputs or a privacy-preserving verification workflow. Public reproducibility of the withheld source itself can only be completed once that source is disclosed. The tier must state which stage has actually been achieved.</p>
+
+          <h3>Tier 4 — Continuously Verifiable</h3>
+          <p>Everything in Tier 3, extended across the project's ongoing development and release history.</p>
+          <ul>
+            <li>Subsequent changes are published as separate Git bundle updates, each tied to a precisely identified parent release.</li>
+            <li>Every bundle has its own source commitment, encrypted preservation record, disclosure condition, and fresh data-encryption key.</li>
+            <li>The Cartesi and/or ZK verification pipeline is rerun for every update, binding the parent state, bundle, resulting source tree, build configuration, and artifact hashes.</li>
+            <li>Release history is append-only: new states add to the record without silently replacing earlier commitments.</li>
+            <li>Key compromise, emergency disclosure, revocation, recovery, and cryptographic migration procedures are documented and tested.</li>
+          </ul>
+
+          <h3>Additional assurance dimensions</h3>
+          <p>Some properties should be reported alongside the tier instead of being folded into the tier ladder. They measure different risks and should not be confused with source preservation or build correctness.</p>
+          <div class="principles">
+            <div class="principle"><strong>Storage redundancy</strong><p>Independent copies, retrieval checks, availability monitoring, and recovery beyond a single gateway or provider.</p></div>
+            <div class="principle"><strong>Key management</strong><p>Explicit disclosure authority, early-release resistance assumptions, participant liveness, key rotation, and recovery guarantees.</p></div>
+            <div class="principle"><strong>Independent verification</strong><p>Open verifier implementations, audited contracts, circuit and proof-system versioning, and independently checkable specifications.</p></div>
+            <div class="principle"><strong>Source completeness</strong><p>Git objects, submodules, LFS objects, dependencies, generated inputs, build scripts, toolchains, and required binary resources.</p></div>
+            <div class="principle"><strong>Security review</strong><p>Independent audits, code review, SBOM, dependency provenance, vulnerability disclosure policy, and incident history.</p></div>
+          </div>
+
+          <div class="note"><strong>Tier belongs to the release, not automatically to the repository.</strong> A project may have a Tier 1 release today and a Tier 3 release later. Each release must carry its own evidence. A valid proof of reproducibility does not establish that the software is secure or free from deliberately introduced vulnerabilities.</div>
+          <p>A public conformance manifest should list the claimed tier, every requirement, evidence references, verifier versions, known exceptions, and unmet requirements. The publisher may declare a tier, but independent parties must be able to verify whether the evidence actually satisfies it.</p>
+        </section>
+
         <section id="lifecycle">
           <div class="eyebrow">04 / Release lifecycle</div>
           <h2>One release, several independent records.</h2>
@@ -183,7 +252,7 @@
         </section>
 
         <section id="verification">
-          <div class="eyebrow">05 / Verification</div>
+          <div class="eyebrow">06 / Verification</div>
           <h2>The promise must be testable.</h2>
           <p>A future source release is useful only if a verifier can establish that it is the material committed to when the binary was distributed. A publisher's statement is not sufficient evidence by itself.</p>
           <p>Each release should publish a signed manifest containing, at minimum:</p>
@@ -216,7 +285,7 @@
         </section>
 
         <section id="reproducibility">
-          <div class="eyebrow">06 / Reproducible builds</div>
+          <div class="eyebrow">07 / Reproducible builds</div>
           <h2>Build evidence is part of the release.</h2>
           <p>Reproducible builds aim for independent parties to obtain byte-for-byte identical artifacts from the same source and specified build environment. A successful CI run alone does not establish reproducibility.</p>
           <p>A release process should progressively control:</p>
@@ -233,7 +302,7 @@
         </section>
 
         <section id="cryptography">
-          <div class="eyebrow">07 / Cryptographic design</div>
+          <div class="eyebrow">08 / Cryptographic design</div>
           <h2>Storage, encryption, and time are separate systems.</h2>
           <p>A practical design can encrypt source archives with a random symmetric key, store the ciphertext in a durable storage network, and protect the key using a time-release encryption scheme. The cryptographic design must specify the exact algorithms, parameters, assumptions, and recovery paths.</p>
           <h3>Time-release encryption</h3>
@@ -246,7 +315,7 @@
 
 
         <section id="verifiable-build">
-          <div class="eyebrow">08 / Verifiable build endgame</div>
+          <div class="eyebrow">09 / Verifiable build endgame</div>
           <h2>Prove the build without publishing the source.</h2>
           <p>The long-term research direction is stronger than publishing hashes and asking users to trust a build server. Delayed OpenSource aims to make a precise claim verifiable on Ethereum: a specified public upstream source state and a committed private Git bundle were joined by a specified procedure, then compiled with a specified toolchain and build recipe, producing binaries with particular cryptographic hashes.</p>
           <p>This is a proposed endgame, not a currently implemented feature. It combines deterministic execution, cryptographic commitments, zero-knowledge proofs, and later independent reproduction after disclosure.</p>
@@ -298,7 +367,7 @@ H(build_bootloader(merged_tree))= committed_bootloader_binary_hash</code></pre>
         </section>
 
         <section id="security-trust">
-          <div class="eyebrow">09 / Security, deliberate vulnerabilities, and accountability</div>
+          <div class="eyebrow">10 / Security, deliberate vulnerabilities, and accountability</div>
           <h2>A correct proof can faithfully prove a dangerous program.</h2>
           <p>Cryptographic build verification proves a relationship between committed inputs, a declared computation, and output hashes. It does not prove that the source code is benign, that the build recipe is wise, that dependencies are trustworthy, or that the resulting software has no vulnerabilities.</p>
           <p>A publisher could deliberately include a backdoor, a subtle vulnerability, a malicious dependency, an unsafe default, or code that behaves differently under conditions not covered by tests. The ZK proof could be perfectly valid while faithfully proving that the vulnerable source produced the published binary. A source archive can also be committed correctly while the publisher and collaborators already know about a vulnerability that users will discover only years later.</p>
@@ -322,7 +391,7 @@ H(build_bootloader(merged_tree))= committed_bootloader_binary_hash</code></pre>
         </section>
 
         <section id="limitations">
-          <div class="eyebrow">10 / Limitations</div>
+          <div class="eyebrow">11 / Limitations</div>
           <h2>What this proposal does not guarantee.</h2>
           <ul>
             <li><strong>Not OSI-approved Open Source.</strong> Software with withheld source does not meet the OSI Open Source Definition during the withholding period.</li>
@@ -340,7 +409,7 @@ H(build_bootloader(merged_tree))= committed_bootloader_binary_hash</code></pre>
         </section>
 
         <section id="principles">
-          <div class="eyebrow">11 / Principles</div>
+          <div class="eyebrow">12 / Principles</div>
           <h2>Requirements for a credible implementation.</h2>
           <div class="principles">
             <div class="principle"><strong>Declare the delay</strong><p>The disclosure date and conditions are public before users rely on the release.</p></div>
