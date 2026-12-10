@@ -112,6 +112,7 @@
         <a href="#precedent">Uniswap precedent</a>
         <a href="#protocol">Protocol outline</a>
         <a href="#tiers">Conformance tiers</a>
+        <a href="#publisher-identity">Publisher identity</a>
         <a href="#lifecycle">Release lifecycle</a>
         <a href="#verification">Verification</a>
         <a href="#reproducibility">Reproducible builds</a>
@@ -377,12 +378,25 @@ H(build_bootloader(merged_tree))= committed_bootloader_binary_hash</code></pre>
           <p>For a delayed-source project that asks users to run software they cannot yet inspect, the publisher's accountability matters. The project should identify a real, publicly accountable developer or legal entity, maintain a durable public track record, sign releases with keys whose ownership and rotation history are documented, disclose conflicts of interest, and publish a vulnerability-reporting and incident-response policy.</p>
           <p>In this context, “doxxed” should mean that the responsible developer's real-world identity is publicly attributable and that there is a reputation and accountability to protect. It should not mean publishing a private home address, family details, personal documents, or other information that creates unnecessary physical or privacy risks. Public identity is a deterrent and an accountability mechanism, not a substitute for independent security review.</p>
 
+          <h3 id="publisher-identity">Publisher identity and cryptographic accountability</h3>
+          <p>Identity assurance should be reported as a separate dimension of conformance, not folded into the technical Conformance Tiers. A release can have excellent preservation and build proofs while its publisher remains anonymous; conversely, a KYC-verified publisher can still distribute vulnerable or malicious code. These are different claims and must never be conflated.</p>
+          <ul>
+            <li><strong>Identity Level 0 — Anonymous:</strong> no persistent public identity is linked to the publisher. Release signatures may still prove control of a key, but do not establish a persistent person or organization.</li>
+            <li><strong>Identity Level 1 — Cryptographically Identified:</strong> the publisher uses a persistent Ethereum wallet or equivalent signing identity and signs release manifests. This is pseudonymous accountability, not proof of civil identity. Public profiles, ENS names, and a signing history may strengthen continuity but are not KYC.</li>
+            <li><strong>Identity Level 2 — Humanity / Sybil-Assessed:</strong> the signing wallet presents a verifiable Human Passport (Passport.xyz) assessment or comparable credential, with the provider, score or result, threshold, model/version, and verification time recorded. A score is a risk signal, not proof of legal identity or KYC. The minimum score must be a published, versioned protocol parameter rather than an undocumented or silently changing threshold.</li>
+            <li><strong>Identity Level 3 — KYC-Verified:</strong> a recognized identity-verification provider issues a verifiable attestation that binds a completed identity check to the same signing wallet. Where supported, use a privacy-preserving proof or selective disclosure so the protocol can verify the required claim without publishing identity documents or unnecessary personal data.</li>
+          </ul>
+          <p>Human Passport and its scoring systems must not be described as KYC merely because they assess uniqueness or Sybil resistance. If a specific Passport verification product provides a government-ID or other identity attestation, the release must identify that exact credential and issuer; a generic Humanity Score alone only supports the narrower humanity/Sybil-assessment claim.</p>
+          <p>For every release, the publisher should sign a canonical manifest using the same Ethereum wallet associated with the declared identity credential. An EIP-712 typed-data signature is a suitable candidate: it should bind the repository and release identifier, source and archive commitments, artifact hashes, manifest hash, disclosure parameters, and the transaction hashes or IDs of the relevant on-chain anchors. The signed payload should also include a chain identifier, protocol/domain identifier, schema version, and a release-specific nonce to prevent cross-chain replay, ambiguous interpretation, or reuse of an old signature for a different release.</p>
+          <p>The verifier checks both the signature and the credential-to-wallet binding. A credential issued to a different wallet, an expired or revoked credential, or a signature from an unlinked key must not be presented as verified publisher identity. Key rotation should be authorized by the previous key where possible, recorded in the public release history, and accompanied by explicit recovery and compromise procedures. The public record should retain the original signature and credential evidence even if a credential later expires; current validity and validity at signing time are separate facts.</p>
+          <div class="note"><strong>Privacy and threat model.</strong> KYC should be performed by the identity provider, not by Delayed OpenSource itself. The protocol should store only the minimum verifiable attestation, issuer reference, status/revocation evidence, and wallet binding. Never publish passports, ID scans, home addresses, or raw personal records. A wallet signature proves control of a private key; it does not independently prove who controls it in the real world.</div>
+
           <h3>Required safeguards</h3>
           <ul>
             <li>Independent source and binary audits before distribution, with published scope and limitations.</li>
             <li>Multiple independent reviewers and reproducible-build operators who are not controlled by the publisher.</li>
             <li>Public vulnerability disclosure policy, security contact, response deadlines, and incident history.</li>
-            <li>Signed releases, protected signing keys, transparent key rotation, and revocation procedures.</li>
+            <li>Signed releases, protected signing keys, transparent key rotation, and revocation procedures, with the publisher identity-assurance level and credential-to-wallet evidence reported separately from technical tiers.</li>
             <li>Dependency inventory, provenance records, pinned versions, and review of build scripts and toolchains.</li>
             <li>Explicit disclosure that users cannot inspect the withheld source during the delay and must decide whether that risk is acceptable.</li>
             <li>A process for early disclosure or release cancellation if a serious vulnerability is found, without silently rewriting the original commitments.</li>
