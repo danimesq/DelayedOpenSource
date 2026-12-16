@@ -50,6 +50,10 @@ FHE is not itself a time-lock mechanism. Storage availability, beacon continuity
 - Distinguish archive integrity from reproducible-build verification.
 - Plan for key loss, infrastructure discontinuity, and cryptographic migration.
 - Preserve all applicable upstream and third-party license obligations.
+- Do not exclude contributors solely because they use AI-assisted tools; evaluate the submitted work, its provenance, licensing, review, tests, and evidence.
+- Require AI-assisted engineering workflows to understand repository architecture and invariants before editing, inspect cross-module and failure paths, and clearly distinguish verified results from assumptions.
+- Keep humans accountable for design decisions, security review, release approval, and residual risk.
+- Treat optional AI-tool/model disclosure as provenance metadata only; it is not proof of correctness, safety, or authorship.
 
 ## License
 
